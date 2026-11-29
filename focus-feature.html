@@ -57,20 +57,19 @@ q+= '<g transform="translate(887 328)">'+path('M-105 200 Q-105 139 -62 118 L-41 
 if(i===1){q+=pill(70,126,'ILARY ALLODI ET AL.  /  2016')+serif(64,205,'Natural',64)+serif(64,276,'resistance.',58)+T(70,340,'IGF-2',44,C.clay,'font-weight="bold"')+T(70,377,'Insulin-like growth factor 2',24,C.muted)+T(70,421,'Enriched in oculomotor neurons',22);
 q+=circle(928,330,210,'#e2e6da','stroke="#b2c0af" stroke-width="2"')+circle(928,330,187,'#f7f4ea','stroke="#d1d9ca"')+neuron(865,320,1.3,C.sage)+molecule(930,235,.9)+molecule(1010,370,.65);
 for(let j=0;j<9;j++)q+=circle(790+(j*53%270),206+(j*73%220)+5*Math.sin(phase+j),3,C.clay,'opacity=".45"');
-q+=T(772,585,'SCHEMATIC',14,C.muted,'letter-spacing="1.3"');}
+}
 if(i===2){q+=serif(64,165,'Could protection transfer?',58)+T(69,214,'Human spinal motor neurons · in vitro',24,C.muted);
 for(let j=0;j<2;j++){let x=360+j*560;q+=circle(x,415,160,'#e7e4d9','stroke="#b9b9a9" stroke-width="2"')+circle(x,415,141,C.white,'stroke="#d3c9b7"');for(let k=0;k<5;k++){let a=k*1.256;let alpha=j===0?.34:.35+.55*z;q+=neuron(x+Math.cos(a)*64,415+Math.sin(a)*69,.35,j===0?C.muted:C.sage,alpha);}q+=T(x,605,j?'With IGF-2':'ALS-like stress',25,j?C.sage:C.muted,'text-anchor="middle" font-weight="bold"');}
 for(let j=0;j<6;j++)q+=molecule(860+j*19,260+ease(p*1.5-j*.06)*110+j%2*17,.27);
-q+=T(640,425,'→',45,C.clay,'text-anchor="middle"')+T(640,650,'Schematic · not quantitative',18,C.muted,'text-anchor="middle"');}
-if(i===3){q+=pill(70,126,'TATSUYA OSAKI ET AL.  /  2018')+serif(65,206,'ALS on a chip.',73)+T(70,257,'A miniature living motor unit.',28,C.muted)+chip(415,300,1.18,phase*.4)+T(416,668,'Simplified device schematic',17,C.muted);}
+q+=T(640,425,'→',45,C.clay,'text-anchor="middle"');}
+if(i===3){q+=pill(70,126,'TATSUYA OSAKI ET AL.  /  2018')+serif(65,206,'ALS on a chip.',73)+T(70,257,'A miniature living motor unit.',28,C.muted)+chip(415,300,1.18,phase*.4);}
 if(i===4){q+=pill(70,122,'OSAKI ET AL.  /  FIGURE 5K  /  DAY 14')+serif(64,194,'Muscle function',55)+T(69,236,'Average muscle contraction force (μN)',24,C.muted);
 let base=568,scale=205;for(let v=0;v<=1.5;v+=.5){q+=line(130,base-v*scale,790,base-v*scale,C.line,1)+T(109,base-v*scale+6,v.toFixed(1),16,C.muted,'text-anchor="end"');}
 let aa=.6*ease(p*3),bb=1.4*ease((p-.16)*3);
-q+=rect(225,base-aa*scale,175,aa*scale,'#9ba69a')+rect(510,base-bb*scale,175,bb*scale,C.sage)+T(312,base-aa*scale-12,'0.6',32,C.ink,'text-anchor="middle" opacity="'+ease(p*4)+'"')+T(597,base-bb*scale-12,'1.4',32,C.ink,'text-anchor="middle" opacity="'+ease((p-.18)*4)+'"')+T(312,600,'ALS without treatment',19,C.muted,'text-anchor="middle"')+T(597,600,'ALS + rapamycin',19,C.muted,'text-anchor="middle"');
-q+=line(842,270,842,600,C.line,1)+T(880,327,'2.3×',76,C.clay,'font-family="Georgia,serif" opacity="'+ease((p-.23)*3)+'"')+T(885,368,'the contraction force',23)+T(70,651,'Approximate graph values · preclinical model',16,C.muted);}
+q+=rect(225,base-aa*scale,175,aa*scale,'#9ba69a')+rect(510,base-bb*scale,175,bb*scale,C.sage)+T(312,base-aa*scale-12,'≈0.6',32,C.ink,'text-anchor="middle" opacity="'+ease(p*4)+'"')+T(597,base-bb*scale-12,'≈1.4',32,C.ink,'text-anchor="middle" opacity="'+ease((p-.18)*4)+'"')+T(312,600,'ALS without treatment',19,C.muted,'text-anchor="middle"')+T(597,600,'ALS + rapamycin',19,C.muted,'text-anchor="middle"');
+q+=line(842,270,842,600,C.line,1)+T(880,327,'2.3×',76,C.clay,'font-family="Georgia,serif" opacity="'+ease((p-.23)*3)+'"')+T(885,368,'the contraction force',23);}
 if(i===5){q+=serif(64,182,'What if we put',60)+serif(64,252,'IGF-2 into the chip?',69)+chip(330,325,1.22,p,true)+T(70,392,'IGF-2',38,C.clay,'font-weight="bold"')+T(70,426,'Neuroprotective',21,C.muted)+T(70,453,'growth factor',21,C.muted)+T(70,603,'PROPOSED EXPERIMENT',15,C.clay,'font-weight="bold" letter-spacing="1.4"');}
-if(i===6){q+=pill(70,128,'COMPUTATIONAL MODELING')+serif(64,207,'From natural resistance',59)+serif(64,276,'to therapeutic discovery.',60)+chip(583,372,.89,phase*.25,true);
-q+=T(70,459,'IGF-2 + ALS-on-a-chip',28,C.sage,'font-weight="bold"')+T(70,646,'Research hypothesis · not a demonstrated treatment',16,C.muted);}
+if(i===6){q+=T(640,185,'IGF-2 + ALS-on-a-chip',66,C.ink,'font-family="Georgia,serif" text-anchor="middle" letter-spacing="-2"')+chip(222,290,1.35,phase*.25,true);}
 return q;}
 let t=0,run=false,idx=0,base=0,last=0,phase=0,rec=null,heard='',voiceIndex=0;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
