@@ -51,18 +51,18 @@ for(let i=0;i<3;i++){const z=(p*.7+i/3)%1;q+=circle(170+z*196,139-9*Math.sin(z*6
 if(add){for(let i=0;i<11;i++){let z=clamp((p*.7-i*.035));q+=circle(70+z*(100+i*12),38+z*(40+(i%5)*25),4.2,C.clay,'opacity="'+(.35+.6*z)+'"');}q+=molecule(70,-39,.65)+path('M70 -7 L70 22',C.clay,2);}
 q+=T(42,244,'MOTOR NEURONS',14,C.sage,'font-weight="bold" letter-spacing="1.1"')+T(320,244,'SKELETAL MUSCLE',14,C.clay,'font-weight="bold" letter-spacing="1.1"')+'</g>';return q}
 function scene(i,p,phase){let z=ease(p*2.8),q='';
-if(i===0){const gazeX=13*Math.sin(phase*.85),gazeY=4*Math.sin(phase*1.15);q+=serif(64,174,'When movement',65)+serif(64,245,'disappears.',65)+T(69,305,'Why are eye movements spared longer in ALS?',27,C.muted);
+if(i===0){const gazeX=13*Math.sin(phase*.85),gazeY=4*Math.sin(phase*1.15);q+=serif(64,174,'When movement',65)+serif(64,245,'disappears.',65)+T(69,305,'Why are eye movements spared?',27,C.muted);
 const a=[['Walking',0],['Speech',1],['Hand movement',2]];a.forEach((v,j)=>{let opacity=1-.68*ease(p*3-j*.55);q+=T(72,394+j*52,v[0],27,C.ink,'opacity="'+opacity+'"')+line(70,408+j*52,380,408+j*52,C.line,1);});
 q+= '<g transform="translate(887 328)">'+path('M-105 200 Q-105 139 -62 118 L-41 105 Q-54 62 -77 33 Q-101 -5 -85 -67 Q-69 -124 -7 -138 Q72 -152 105 -83 Q124 -36 104 15 Q92 47 68 69 L54 110 Q109 122 122 200',C.muted,3)+path('M-60 -30 Q-31 -50 -5 -30 Q-31 -12 -60 -30 M10 -30 Q40 -50 66 -30 Q40 -12 10 -30',C.sage,4)+circle(-32+gazeX,-30+gazeY,7,C.sage)+circle(39+gazeX,-30+gazeY,7,C.sage)+path('M3 -19 L-4 8 L11 11 M-22 43 Q4 49 27 41',C.line,2)+'</g>'+T(803,572,'EYE MOVEMENT',18,C.sage,'letter-spacing="2" font-weight="bold"');}
-if(i===1){q+=pill(70,126,'ILARY ALLODI ET AL.  /  2016')+serif(64,205,'Natural',64)+serif(64,276,'resistance.',58)+T(70,340,'IGF-2',44,C.clay,'font-weight="bold"')+T(70,377,'Insulin-like growth factor 2',24,C.muted)+T(70,421,'Enriched in oculomotor neurons',22);
+if(i===1){q+=pill(70,126,'ILARY ALLODI ET AL.  /  2016')+serif(64,205,'Natural',64)+serif(64,276,'resistance.',58)+T(70,340,'IGF-2',44,C.clay,'font-weight="bold"')+T(70,377,'Enriched in eye-movement neurons',22);
 q+=circle(928,330,210,'#e2e6da','stroke="#b2c0af" stroke-width="2"')+circle(928,330,187,'#f7f4ea','stroke="#d1d9ca"')+neuron(865,320,1.3,C.sage)+molecule(930,235,.9)+molecule(1010,370,.65);
 for(let j=0;j<9;j++)q+=circle(790+(j*53%270),206+(j*73%220)+5*Math.sin(phase+j),3,C.clay,'opacity=".45"');
 }
-if(i===2){q+=serif(64,165,'Could protection transfer?',58)+T(69,214,'Human spinal motor neurons · in vitro',24,C.muted);
+if(i===2){q+=serif(64,165,'Could protection transfer?',58)+T(69,214,'Spinal motor neurons · in vitro',24,C.muted);
 for(let j=0;j<2;j++){let x=360+j*560;q+=circle(x,415,160,'#e7e4d9','stroke="#b9b9a9" stroke-width="2"')+circle(x,415,141,C.white,'stroke="#d3c9b7"');for(let k=0;k<5;k++){let a=k*1.256;let alpha=j===0?.34:.35+.55*z;q+=neuron(x+Math.cos(a)*64,415+Math.sin(a)*69,.35,j===0?C.muted:C.sage,alpha);}q+=T(x,605,j?'With IGF-2':'ALS-like stress',25,j?C.sage:C.muted,'text-anchor="middle" font-weight="bold"');}
 for(let j=0;j<6;j++)q+=molecule(860+j*19,260+ease(p*1.5-j*.06)*110+j%2*17,.27);
 q+=T(640,425,'→',45,C.clay,'text-anchor="middle"');}
-if(i===3){q+=pill(70,126,'TATSUYA OSAKI ET AL.  /  2018')+serif(65,206,'ALS on a chip.',73)+T(70,257,'A miniature living motor unit.',28,C.muted)+chip(415,300,1.18,phase*.4);}
+if(i===3){q+=pill(70,126,'TATSUYA OSAKI ET AL.  /  2018')+serif(65,206,'ALS on a chip.',73)+chip(415,300,1.18,phase*.4);}
 if(i===4){
   q+=pill(70,122,'OSAKI ET AL.  /  FIGURE 5K')+serif(64,191,'Muscle contraction force',55)+T(70,232,'Estimated mean ± SD (µN)',24,C.muted);
   const base=584, scale=108;
@@ -91,9 +91,9 @@ if(i===4){
   groups.forEach(([name,color],j)=>{
     q+=rect(858,282+j*43,19,19,color)+T(892,298+j*43,name,21,C.ink);
   });
-  q+=T(858,486,'Estimated from the original y-axis.',20,C.muted)+T(858,518,'n = 4 · Osaki et al. (2018)',20,C.muted);
+  q+=T(858,486,'Estimated from Fig. 5K',20,C.muted)+T(858,518,'n = 4 · Osaki et al. (2018)',20,C.muted);
 }
-if(i===5){q+=serif(64,182,'What if we put',60)+serif(64,252,'IGF-2 into the chip?',69)+chip(330,325,1.22,p,true)+T(70,392,'IGF-2',38,C.clay,'font-weight="bold"')+T(70,426,'Neuroprotective',21,C.muted)+T(70,453,'growth factor',21,C.muted)+T(70,603,'PROPOSED EXPERIMENT',15,C.clay,'font-weight="bold" letter-spacing="1.4"');}
+if(i===5){q+=serif(64,182,'What if we put',60)+serif(64,252,'IGF-2 into the chip?',69)+chip(330,325,1.22,p,true)+T(70,392,'IGF-2',38,C.clay,'font-weight="bold"')+T(70,603,'PROPOSED EXPERIMENT',15,C.clay,'font-weight="bold" letter-spacing="1.4"');}
 if(i===6){q+=T(640,185,'IGF-2 + ALS-on-a-chip',66,C.ink,'font-family="Georgia,serif" text-anchor="middle" letter-spacing="-2"')+chip(222,290,1.35,phase*.25,true)+T(640,118,'+ ALS fellowship',25,C.sage,'text-anchor="middle" opacity="'+ease(p*4)+'"');}
 return q;}
 let t=0,run=true,idx=0,base=0,last=0,phase=0,rec=null,heard='',voiceIndex=0;
