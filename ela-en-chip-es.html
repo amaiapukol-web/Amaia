@@ -7,7 +7,7 @@
 #frame:fullscreen{background:radial-gradient(ellipse at 76% 49%,#48200e 0%,#201008 48%,#100806 78%)}
 #frame::before,#frame::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2284%22%20height%3D%2264%22%20viewBox%3D%220%200%2084%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22s%22%20x2%3D%220%22%20y2%3D%221%22%20gradientUnits%3D%22objectBoundingBox%22%3E%3Cstop%20stop-color%3D%22%23100906%22%2F%3E%3Cstop%20offset%3D%22.65%22%20stop-color%3D%22%232b150e%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23744125%22%2F%3E%3C%2FlinearGradient%3E%3Cpath%20id%3D%22p%22%20d%3D%22M-21%200Q0-11%2021%200Q20%2025%200%2039Q-20%2025-21%200Z%22%2F%3E%3C%2Fdefs%3E%3Cg%20fill%3D%22url(%23s)%22%20stroke%3D%22%23945438%22%20stroke-width%3D%22.7%22%3E%3Cuse%20href%3D%22%23p%22%20x%3D%2221%22%20y%3D%22-28%22%2F%3E%3Cuse%20href%3D%22%23p%22%20x%3D%2263%22%20y%3D%22-28%22%2F%3E%3Cuse%20href%3D%22%23p%22%20x%3D%220%22%20y%3D%224%22%2F%3E%3Cuse%20href%3D%22%23p%22%20x%3D%2242%22%20y%3D%224%22%2F%3E%3Cuse%20href%3D%22%23p%22%20x%3D%2284%22%20y%3D%224%22%2F%3E%3Cuse%20href%3D%22%23p%22%20x%3D%2221%22%20y%3D%2236%22%2F%3E%3Cuse%20href%3D%22%23p%22%20x%3D%2263%22%20y%3D%2236%22%2F%3E%3Cuse%20href%3D%22%23p%22%20x%3D%220%22%20y%3D%2268%22%2F%3E%3Cuse%20href%3D%22%23p%22%20x%3D%2242%22%20y%3D%2268%22%2F%3E%3Cuse%20href%3D%22%23p%22%20x%3D%2284%22%20y%3D%2268%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");background-size:84px 64px}
 #frame::before{opacity:.26;mask-image:radial-gradient(ellipse at 81% 55%,#000 4%,#0009 41%,transparent 81%)}
-#frame::after{opacity:.42;filter:brightness(1.32);mask-image:repeating-linear-gradient(113deg,transparent 0%,transparent 12%,#0004 17%,#000 22%,#0004 28%,transparent 36%,transparent 47%);mask-size:210% 100%;animation:escamas 15s ease-in-out infinite alternate}
+#frame::after{opacity:.42;filter:brightness(1.32);mask-image:repeating-linear-gradient(113deg,transparent 0%,transparent 12%,#0004 17%,#000 22%,#0004 28%,transparent 36%,transparent 47%);mask-size:210% 100%;animation:escamas 8s linear infinite alternate}
 #hint{color:#e9bf99}
 #fullSkip{box-shadow:0 2px 14px #0c0605aa}
 @keyframes escamas{from{mask-position:0% 0%}to{mask-position:100% 0%}}
@@ -49,7 +49,7 @@ q+='<g transform="translate(442 140) scale('+contraction+' 1) translate(-442 -14
 for(let i=0;i<7;i++)q+=path('M369 '+(106+i*11)+' C405 '+(99+i*11)+' 476 '+(101+i*11)+' 529 '+(106+i*11),C.clay,5);
 q+='</g>'+rect(356,91,13,94,'#fa9e64')+rect(530,91,13,94,'#fa9e64');
 for(let i=0;i<3;i++){const z=(p*.7+i/3)%1;q+=circle(170+z*196,139-9*Math.sin(z*6.28),4.5,C.ochre);}
-if(add){for(let i=0;i<11;i++){let z=clamp((p*.7-i*.035));q+=circle(70+z*(100+i*12),38+z*(40+(i%5)*25),4.2,C.clay,'opacity="'+(.35+.6*z)+'"');}q+=molecule(70,-39,.65)+path('M70 -7 L70 22',C.clay,2);}
+if(add){for(let i=0;i<11;i++){let z=((p*.7-i*.06)%1+1)%1;q+=circle(70+z*(100+i*12),38+z*(40+(i%5)*25),4.2,C.clay,'opacity="'+(.92*Math.sin(Math.PI*z))+'"');}q+=molecule(70,-39,.65)+path('M70 -7 L70 22',C.clay,2);}
 q+=T(42,244,'NEURONAS MOTORAS',14,C.sage,'font-weight="bold" letter-spacing="1.1"')+T(320,244,'MÚSCULO ESQUELÉTICO',14,C.clay,'font-weight="bold" letter-spacing="1.1"')+'</g>';return q}
 function scene(i,p,phase){let z=ease(p*2.8),q='';
 if(i===0){const gazeX=13*Math.sin(phase*.85),gazeY=4*Math.sin(phase*1.15);q+=serif(64,174,'Cuando el movimiento',65)+serif(64,245,'se pierde.',65)+T(69,305,'¿Por qué los ojos siguen moviéndose?',23,C.muted);
@@ -94,8 +94,8 @@ if(i===4){
   });
   q+=T(858,486,'Estimaciones de la figura 5K',20,C.muted)+T(858,518,'n = 4 · Osaki et al. (2018)',20,C.muted);
 }
-if(i===5){q+=serif(64,182,'¿Y si añadimos',60)+serif(64,252,'IGF-2 al chip?',69)+chip(330,325,1.22,p,true)+T(70,392,'IGF-2',38,C.clay,'font-weight="bold"')+T(70,603,'EXPERIMENTO PROPUESTO',15,C.clay,'font-weight="bold" letter-spacing="1.4"');}
-if(i===6){q+=T(640,185,'IGF-2 + ELA en un chip',66,C.ink,'font-family="Georgia,serif" text-anchor="middle" letter-spacing="-2"')+chip(222,290,1.35,phase*.25,true)+T(640,118,'+ Beca de investigación en ELA',25,C.sage,'text-anchor="middle" opacity="'+ease(p*4)+'"');}
+if(i===5){q+=serif(64,182,'¿Y si añadimos',60)+serif(64,252,'IGF-2 al chip?',69)+chip(330,325,1.22,phase*.65,true)+T(70,392,'IGF-2',38,C.clay,'font-weight="bold"')+T(70,603,'EXPERIMENTO PROPUESTO',15,C.clay,'font-weight="bold" letter-spacing="1.4"');}
+if(i===6){q+=T(640,185,'IGF-2 + ELA en un chip',66,C.ink,'font-family="Georgia,serif" text-anchor="middle" letter-spacing="-2"')+chip(222,290,1.35,phase*.6,true)+T(640,118,'+ Beca de investigación en ELA',25,C.sage,'text-anchor="middle" opacity="'+ease(p*4)+'"');}
 return q;}
 let t=0,run=true,idx=0,base=0,last=0,phase=0,rec=null,heard='',voiceIndex=0;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -113,5 +113,5 @@ document.getElementById('next').onclick=skip;document.getElementById('fullSkip')
   else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();if(mode.value!=='manual'){mode.value='manual';stopVoice();}jump(idx-1);}
   else if(e.code==='Space'&&active?.tagName!=='BUTTON'){e.preventDefault();run?pause():start();}
 });
-function tick(now){let dt=Math.min(.08,(now-(last||now))/1000);if(run){phase+=dt;if(mode.value==='auto'){t=Math.min(60,(now-base)/1000);if(t>=60)pause();}if(now-last>25){render();last=now;}}else last=now;requestAnimationFrame(tick);}render();requestAnimationFrame(tick);
+function tick(now){let dt=Math.min(.08,(now-(last||now))/1000);if(run||t>=60){phase+=dt;if(run&&mode.value==='auto'){t=Math.min(60,(now-base)/1000);if(t>=60)pause();}if(now-last>25){render();last=now;}}else last=now;requestAnimationFrame(tick);}render();requestAnimationFrame(tick);
 </script></body></html>
