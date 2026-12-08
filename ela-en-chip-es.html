@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ELA — Una cuestión de resistencia</title>
+<style>
+:root{color-scheme:dark;--paper:#140b08;--ink:#fff2db;--muted:#e7b78c;--sage:#ffb44b;--clay:#ee8046}
+*{box-sizing:border-box}body{margin:0;background:#100806;color:var(--ink);font-family:Arial,Helvetica,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center}main{width:min(100vw,1500px);padding:16px}#frame{position:relative;background:var(--paper);box-shadow:0 12px 40px #42382820;overflow:hidden;aspect-ratio:16/9}svg{display:block;width:100%;height:100%}#controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 0;font-size:12px}button,select{font:inherit;color:var(--ink);background:#27150e;border:1px solid #976035;padding:9px 13px;border-radius:3px;cursor:pointer}button:hover{background:#492614}button:focus-visible,select:focus-visible{outline:2px solid #ffb44b;outline-offset:2px}input[type=range]{flex:1;min-width:100px;accent-color:#ffb44b}#status{min-width:66px;font-variant-numeric:tabular-nums}#notes{background:#27150e;padding:15px 20px;line-height:1.6;font-size:16px;max-width:850px;margin:auto}#notes[hidden]{display:none}details{font-size:12px;color:#d9aa83;line-height:1.6}a{color:#ffb44b}#frame:fullscreen{width:100vw;height:100vh;display:grid;place-items:center;background:#140b08}#frame:fullscreen svg{width:100%;height:100%}#frame:fullscreen #hint,#frame:fullscreen #fullSkip{display:block}#fullSkip{display:none;position:absolute;bottom:28px;right:12px}#hint{display:none;position:absolute;bottom:8px;right:12px;font-size:11px;color:#777} @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+#frame{isolation:isolate;background:radial-gradient(ellipse at 76% 49%,#48200e 0%,#201008 48%,#100806 78%);border:1px solid #7a4124}
+#frame:fullscreen{background:radial-gradient(ellipse at 76% 49%,#48200e 0%,#201008 48%,#100806 78%)}
+#frame::before,#frame::after{content:"";position:absolute;pointer-events:none;z-index:-1}
+#frame::before{inset:-45% -30%;background:repeating-radial-gradient(ellipse at 65% 48%,transparent 0 7%,#ff954a26 7.15%,transparent 7.8% 12%),linear-gradient(110deg,transparent 40%,#da5b2338 56%,transparent 68%);animation:onda 13s ease-in-out infinite alternate;mask-image:linear-gradient(90deg,transparent 18%,#000 64%)}
+#frame::after{inset:0;background:linear-gradient(#ffb46312 1px,transparent 1px),linear-gradient(90deg,#ffb46312 1px,transparent 1px);background-size:42px 42px;mask-image:radial-gradient(ellipse at 83% 51%,#000,transparent 70%)}
+#hint{color:#e9bf99}
+@keyframes onda{from{transform:translate(-5%,1%) rotate(-8deg) scale(.94)}to{transform:translate(7%,-4%) rotate(9deg) scale(1.1)}}
+@media(prefers-reduced-motion:reduce){#frame::before{animation:none}}
+</style></head><body><main><div id="frame"><svg id="stage" viewBox="0 0 1280 720" role="img" aria-label="Presentación animada sobre la ELA, el IGF-2 y una unidad motora en chip"></svg><div id="hint">Espacio para pausar o continuar · flechas para navegar · Esc para salir</div><button id="fullSkip" aria-label="Avanzar a la siguiente diapositiva">Siguiente →</button></div>
+<div id="controls"><button id="play">Ⅱ Pausa</button><button id="prev" aria-label="Diapositiva anterior">←</button><button id="next" aria-label="Avanzar a la siguiente diapositiva">Siguiente →</button><select id="mode" aria-label="Modo de presentación"><option value="manual">Manual</option><option value="auto">Automático (60 segundos)</option><option value="voice">Por voz (experimental)</option></select><input id="seek" type="range" min="0" max="60" step=".1" value="0" aria-label="Línea de tiempo"><span id="status">0:00 / 1:00</span><button id="full">Pantalla completa</button><button id="notesBtn">Guion</button></div>
+<div id="notes" hidden></div><details><summary>Referencias y controles</summary><p>Allodi et al., 2016, <a href="https://doi.org/10.1038/srep25960" target="_blank" rel="noopener">Identificación del IGF-2 como factor protector en la ELA</a>. Osaki et al., 2018, <a href="https://doi.org/10.1126/sciadv.aat5847" target="_blank" rel="noopener">Modelo microfisiológico 3D de la ELA</a>, Fig. 5K. La gráfica recrea cuatro grupos en los días 7 y 14. Las medias y las desviaciones estándar se estimaron con la escala del eje original (n = 4). Los diagramas ilustran el chip y el experimento propuesto. El resultado con rapamicina corresponde a un modelo de laboratorio.</p><p>El modo automático dura 60 segundos. En modo manual puedes avanzar con las flechas. El modo experimental por voz requiere acceso al micrófono y el navegador puede procesar el audio a distancia.</p></details></main>
+<script>
+'use strict';
+const S=document.getElementById('stage'),seek=document.getElementById('seek'),play=document.getElementById('play'),mode=document.getElementById('mode'),status=document.getElementById('status');
+const C={paper:'#140b08',ink:'#fff2db',muted:'#f0c79d',sage:'#ffb44b',light:'#f8c67b',clay:'#ee8046',ochre:'#ffdc98',line:'#854727',white:'#3c1d12'};
+const cuts=[0,9,19,24,34,49,55,60];
+const notes=["Imaginen que pierden la capacidad de caminar o hablar, pero todavía pueden mover los ojos. Eso puede pasar en la ELA.","Allodi y su equipo encontraron más IGF-2, un factor de crecimiento, en las neuronas que mueven los ojos.","En el laboratorio, el IGF-2 también ayudó a sobrevivir a neuronas motoras espinales vulnerables.","Luego encontré el chip de Osaki. La luz activa las neuronas, el músculo se contrae y unos pilares diminutos se doblan.","Para mi proyecto, estimé las medias y las barras de error de los cuatro grupos en ambos días. Al día 14, la rapamicina casi duplicó la fuerza muscular frente a la ELA sin tratamiento.","Entonces me pregunté qué pasaría si añadiéramos IGF-2 al mismo chip.","Mi próximo paso es modelar cómo se distribuye el IGF-2 y cómo podrían responder las células. Gracias por escucharme."];
+const labels=['01 / LA PREGUNTA','02 / LA BIOLOGÍA','03 / EN EL LABORATORIO','04 / EL CHIP','05 / LOS DATOS','06 / LA HIPÓTESIS','07 / EL PRÓXIMO PASO'];
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const clamp=x=>Math.max(0,Math.min(1,x)), ease=x=>1-Math.pow(1-clamp(x),3);
+const T=(x,y,s,size=24,fill=C.ink,extra='')=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+fill+'" '+extra+'>'+esc(s)+'</text>';
+const serif=(x,y,s,size=62)=>T(x,y,s,size,C.ink,'font-family="Georgia,serif" letter-spacing="-2"');
+const line=(x,y,X,Y,stroke=C.line,w=2,extra='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" stroke="'+stroke+'" stroke-width="'+w+'" '+extra+'/>';
+const circle=(x,y,r,fill=C.sage,extra='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" '+extra+'/>';
+const rect=(x,y,w,h,fill=C.white,extra='')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="4" fill="'+fill+'" '+extra+'/>';
+const path=(d,stroke=C.sage,w=2,extra='')=>'<path d="'+d+'" fill="none" stroke="'+stroke+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" '+extra+'/>';
+function neuron(x,y,s=1,color=C.sage,alpha=1){return '<g transform="translate('+x+' '+y+') scale('+s+')" opacity="'+alpha+'">'+
+path('M0 0 C-18 -20 -35 -35 -77 -57 M-37 -32 L-47 -76 M-50 -38 L-88 -32 M0 0 C-38 -2 -54 21 -95 12 M-55 10 L-81 38 M0 0 C-5 25 -24 50 -52 73 M-23 49 L-4 75 M0 0 C14 -22 31 -54 49 -78 M31 -48 L70 -53 M0 0 C38 7 58 42 84 40',color,3)+
+'<path d="M-26 -9 Q-16 -33 3 -24 Q28 -31 29 -7 Q41 15 13 27 Q-12 37 -29 15Z" fill="'+color+'" opacity=".85"/>'+circle(0,0,9,C.paper)+path('M23 3 C62 5 81 -8 110 0 S171 15 206 3 M206 3 l20 -12 M206 3 l22 15',color,4)+'</g>'}
+function molecule(x,y,s=1){return '<g transform="translate('+x+' '+y+') scale('+s+')">'+path('M-25 0 L-10 -17 L9 -10 L24 -23 L35 -4 L18 16 L-4 11 L-19 29 L-25 0',C.clay,4)+[[-25,0],[-10,-17],[9,-10],[24,-23],[35,-4],[18,16],[-4,11],[-19,29]].map(a=>circle(a[0],a[1],6,C.clay)).join('')+'</g>'}
+function pill(x,y,text,color=C.sage){return T(x,y,text,16,color,'font-weight="bold" letter-spacing="1.7"')}
+function chip(x,y,s,p,add=false){let q='<g transform="translate('+x+' '+y+') scale('+s+')">'+
+rect(0,0,620,280,'#402016','stroke="#ffb869" stroke-width="2"')+
+rect(20,20,580,240,'#250e0a','stroke="#a75129" stroke-width="1.5"')+
+rect(42,65,222,150,'#5c2f17','stroke="#d38846" stroke-width="2"')+
+rect(320,65,258,150,'#592514','stroke="#db8857" stroke-width="2"')+
+rect(260,118,66,42,'#76401d','stroke="#de8c47"')+
+circle(70,38,13,C.white,'stroke="#ffb869"')+circle(550,38,13,C.white,'stroke="#ffb869"');
+for(let i=0;i<5;i++){q+=neuron(115+(i%2)*27,112+Math.floor(i/2)*30,.36,C.sage,.55+(i%2)*.25);}
+q+=path('M168 142 C220 121 254 141 289 139 S337 139 367 139',C.sage,3);
+const contraction=1-Math.pow(Math.max(0,Math.sin(p*10)),6)*.08;
+q+='<g transform="translate(442 140) scale('+contraction+' 1) translate(-442 -140)">';
+for(let i=0;i<7;i++)q+=path('M369 '+(106+i*11)+' C405 '+(99+i*11)+' 476 '+(101+i*11)+' 529 '+(106+i*11),C.clay,5);
+q+='</g>'+rect(356,91,13,94,'#fa9e64')+rect(530,91,13,94,'#fa9e64');
+for(let i=0;i<3;i++){const z=(p*.7+i/3)%1;q+=circle(170+z*196,139-9*Math.sin(z*6.28),4.5,C.ochre);}
+if(add){for(let i=0;i<11;i++){let z=clamp((p*.7-i*.035));q+=circle(70+z*(100+i*12),38+z*(40+(i%5)*25),4.2,C.clay,'opacity="'+(.35+.6*z)+'"');}q+=molecule(70,-39,.65)+path('M70 -7 L70 22',C.clay,2);}
+q+=T(42,244,'NEURONAS MOTORAS',14,C.sage,'font-weight="bold" letter-spacing="1.1"')+T(320,244,'MÚSCULO ESQUELÉTICO',14,C.clay,'font-weight="bold" letter-spacing="1.1"')+'</g>';return q}
+function scene(i,p,phase){let z=ease(p*2.8),q='';
+if(i===0){const gazeX=13*Math.sin(phase*.85),gazeY=4*Math.sin(phase*1.15);q+=serif(64,174,'Cuando el movimiento',65)+serif(64,245,'se pierde.',65)+T(69,305,'¿Por qué los ojos siguen moviéndose?',23,C.muted);
+const a=[['Caminar',0],['Hablar',1],['Mover las manos',2]];a.forEach((v,j)=>{let opacity=1-.68*ease(p*3-j*.55);q+=T(72,394+j*52,v[0],27,C.ink,'opacity="'+opacity+'"')+line(70,408+j*52,380,408+j*52,C.line,1);});
+q+= '<g transform="translate(887 328)">'+path('M-105 200 Q-105 139 -62 118 L-41 105 Q-54 62 -77 33 Q-101 -5 -85 -67 Q-69 -124 -7 -138 Q72 -152 105 -83 Q124 -36 104 15 Q92 47 68 69 L54 110 Q109 122 122 200',C.muted,3)+path('M-60 -30 Q-31 -50 -5 -30 Q-31 -12 -60 -30 M10 -30 Q40 -50 66 -30 Q40 -12 10 -30',C.sage,4)+circle(-32+gazeX,-30+gazeY,7,C.sage)+circle(39+gazeX,-30+gazeY,7,C.sage)+path('M3 -19 L-4 8 L11 11 M-22 43 Q4 49 27 41',C.line,2)+'</g>'+T(803,572,'MOVIMIENTO OCULAR',18,C.sage,'letter-spacing="2" font-weight="bold"');}
+if(i===1){q+=pill(70,126,'ILARY ALLODI ET AL.  /  2016')+serif(64,205,'Resistencia',64)+serif(64,276,'natural.',58)+T(70,340,'IGF-2',44,C.clay,'font-weight="bold"')+T(70,377,'Más abundante en neuronas oculomotoras',22);
+q+=circle(928,330,210,'#4a2415','stroke="#d58d50" stroke-width="2"')+circle(928,330,187,'#27120d','stroke="#a8592e"')+neuron(865,320,1.3,C.sage)+molecule(930,235,.9)+molecule(1010,370,.65);
+for(let j=0;j<9;j++)q+=circle(790+(j*53%270),206+(j*73%220)+5*Math.sin(phase+j),3,C.clay,'opacity=".45"');
+}
+if(i===2){q+=serif(64,165,'¿Podría proteger otras neuronas?',54)+T(69,214,'Neuronas motoras espinales · in vitro',24,C.muted);
+for(let j=0;j<2;j++){let x=360+j*560;q+=circle(x,415,160,'#482318','stroke="#c37447" stroke-width="2"')+circle(x,415,141,C.white,'stroke="#854727"');for(let k=0;k<5;k++){let a=k*1.256;let alpha=j===0?.34:.35+.55*z;q+=neuron(x+Math.cos(a)*64,415+Math.sin(a)*69,.35,j===0?C.muted:C.sage,alpha);}q+=T(x,605,j?'Con IGF-2':'Estrés similar al de la ELA',25,j?C.sage:C.muted,'text-anchor="middle" font-weight="bold"');}
+for(let j=0;j<6;j++)q+=molecule(860+j*19,260+ease(p*1.5-j*.06)*110+j%2*17,.27);
+q+=T(640,425,'→',45,C.clay,'text-anchor="middle"');}
+if(i===3){q+=pill(70,126,'TATSUYA OSAKI ET AL.  /  2018')+serif(65,206,'ELA en un chip.',73)+chip(415,300,1.18,phase*.4);}
+if(i===4){
+  q+=pill(70,122,'OSAKI ET AL.  /  FIGURA 5K')+serif(64,191,'Fuerza de contracción muscular',49)+T(70,232,'Media estimada ± DE (µN)',24,C.muted);
+  const base=584, scale=108;
+  const groups=[
+    ['Control sin ELA', '#a89b8b'],
+    ['ELA sin tratamiento', C.ink],
+    ['ELA + rapamicina', '#ee8046'],
+    ['ELA + rapamicina + bosutinib', C.sage]
+  ];
+  const days=[
+    ['Día 7', [[1.49,.07],[1.10,.30],[1.18,.11],[1.33,.13]]],
+    ['Día 14', [[2.18,.26],[.63,.20],[1.35,.12],[1.47,.13]]]
+  ];
+  for(let v=0;v<=3;v+=.5){
+    q+=line(127,base-v*scale,823,base-v*scale,C.line,1)+T(112,base-v*scale+5,String(v),17,C.muted,'text-anchor="end"');
+  }
+  days.forEach(([day,values],dayIndex)=>{
+    const x=177+dayIndex*350;
+    values.forEach(([mean,sd],j)=>{
+      const bx=x+j*65, center=bx+27, progress=ease(p*3), height=mean*scale*progress;
+      const y=base-height, error=sd*scale*progress;
+      q+=rect(bx,y,54,height,groups[j][1])+line(center,y-error,center,y+error,C.ink,2)+line(center-8,y-error,center+8,y-error,C.ink,2)+line(center-8,y+error,center+8,y+error,C.ink,2);
+    });
+    q+=T(x+124,619,day,25,C.ink,'text-anchor="middle"');
+  });
+  groups.forEach(([name,color],j)=>{
+    q+=rect(858,282+j*43,19,19,color)+T(892,298+j*43,name,21,C.ink);
+  });
+  q+=T(858,486,'Estimaciones de la figura 5K',20,C.muted)+T(858,518,'n = 4 · Osaki et al. (2018)',20,C.muted);
+}
+if(i===5){q+=serif(64,182,'¿Y si añadimos',60)+serif(64,252,'IGF-2 al chip?',69)+chip(330,325,1.22,p,true)+T(70,392,'IGF-2',38,C.clay,'font-weight="bold"')+T(70,603,'EXPERIMENTO PROPUESTO',15,C.clay,'font-weight="bold" letter-spacing="1.4"');}
+if(i===6){q+=T(640,185,'IGF-2 + ELA en un chip',66,C.ink,'font-family="Georgia,serif" text-anchor="middle" letter-spacing="-2"')+chip(222,290,1.35,phase*.25,true)+T(640,118,'+ Beca de investigación en ELA',25,C.sage,'text-anchor="middle" opacity="'+ease(p*4)+'"');}
+return q;}
+let t=0,run=true,idx=0,base=0,last=0,phase=0,rec=null,heard='',voiceIndex=0;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function render(){idx=cuts.findIndex((v,j)=>j<cuts.length-1&&t>=v&&t<cuts[j+1]);if(idx<0)idx=6;const p=clamp((t-cuts[idx])/(cuts[idx+1]-cuts[idx]));const anim=mode.value==='auto'?p:clamp(phase/2);let opacity=mode.value==='auto'&&run&&!reduced?Math.min(1,.3+p*15,.3+(1-p)*15):1;S.innerHTML=T(68,53,'INVESTIGACIÓN  /  ELA',16,C.sage,'letter-spacing="3" font-weight="bold"')+T(1210,53,labels[idx],15,C.muted,'text-anchor="end" letter-spacing="2"')+line(68,74,1212,74)+ '<g opacity="'+opacity+'">'+scene(idx,reduced?1:anim,reduced?0:phase)+'</g>'+line(68,684,1212,684)+line(68,684,68+1144*t/60,684,C.sage,3)+T(1210,706,'0'+(idx+1)+' / 07',12,C.muted,'text-anchor="end"');seek.value=t;status.textContent=(t>=60?'1:00':'0:'+String(Math.floor(t)).padStart(2,'0'))+' / 1:00';document.getElementById('notes').textContent=notes[idx];}
+function jump(j){t=cuts[Math.max(0,Math.min(6,j))];phase=0;base=performance.now()-t*1000;render();}
+function stopVoice(){if(rec){const a=rec;rec=null;try{a.stop()}catch(e){}}}
+function pause(){run=false;stopVoice();play.textContent=t>=60?'↻ Repetir':'▶ Continuar';}
+function start(){if(t>=60){t=0;phase=0;}run=true;base=performance.now()-t*1000;play.textContent='Ⅱ Pausa';if(mode.value==='voice')voice();}
+function voice(){const SR=window.HablarRecognition||window.webkitHablarRecognition;if(!SR){mode.value='manual';alert('El control por voz no está disponible. Usa las flechas.');return;}rec=new SR();rec.lang='es-PR';rec.continuous=true;rec.interimResults=true;heard='';voiceIndex=idx;const phrases=[[],['allodi','factor de crecimiento'],['laboratorio','espinales'],['osaki','pilares'],['barras de error','rapamicina'],['entonces me pregunté','añadiéramos'],['próximo paso','modelar']];rec.onresult=e=>{let words='';for(let k=e.resultIndex;k<e.results.length;k++)words+=' '+e.results[k][0].transcript.toLowerCase();heard=(heard+' '+words).slice(-500);if(voiceIndex<6&&phrases[voiceIndex+1].some(a=>heard.includes(a))){voiceIndex++;jump(voiceIndex);heard='';}};rec.onerror=()=>{stopVoice();mode.value='manual';};rec.onend=()=>{if(rec&&run&&mode.value==='voice'){try{rec.start()}catch(e){mode.value='manual';}}};try{rec.start()}catch(e){rec=null;mode.value='manual';}}
+play.onclick=()=>run?pause():start();document.getElementById('prev').onclick=()=>jump(idx-1);function skip(){mode.value='manual';stopVoice();run=true;play.textContent='Ⅱ Pausa';jump(idx+1);}
+document.getElementById('next').onclick=skip;document.getElementById('fullSkip').onclick=skip;seek.oninput=()=>{t=Number(seek.value);phase=0;base=performance.now()-t*1000;render()};mode.onchange=()=>{pause();phase=0;render()};document.getElementById('full').onclick=()=>{const f=document.getElementById('frame');if(f.requestFullscreen)f.requestFullscreen().catch(()=>{});};document.getElementById('notesBtn').onclick=()=>{let n=document.getElementById('notes');n.hidden=!n.hidden;};document.addEventListener('keydown',e=>{if(['INPUT','SELECT','BUTTON'].includes(document.activeElement.tagName)&&!document.fullscreenElement)return;if(e.code==='Space'){e.preventDefault();run?pause():start();}if(e.key==='ArrowRight'){e.preventDefault();jump(idx+1);}if(e.key==='ArrowLeft'){e.preventDefault();jump(idx-1);}});
+function tick(now){let dt=Math.min(.08,(now-(last||now))/1000);if(run){phase+=dt;if(mode.value==='auto'){t=Math.min(60,(now-base)/1000);if(t>=60)pause();}if(now-last>25){render();last=now;}}else last=now;requestAnimationFrame(tick);}render();requestAnimationFrame(tick);
+</script></body></html>
